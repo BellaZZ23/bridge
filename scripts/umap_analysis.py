@@ -138,24 +138,25 @@ def figure(res, path):
     import matplotlib.pyplot as plt
     from trabecular.bridge import MORPH_LABELS
     BLUE, ORANGE, GREY = "#2a78d6", "#eb6834", "#8a8a85"
-    fig, ax = plt.subplots(1, 3, figsize=(15, 4.2))
+    plt.rcParams.update({"font.size": 11})
+    fig, ax = plt.subplots(1, 3, figsize=(17, 5.2), gridspec_kw={"width_ratios": [1, 1.7, 1]})
     st = res["stability"]
     for j, (key, lab) in enumerate((("accuracy", "accuracy"), ("silhouette", "silhouette"), ("trustworthiness", "trustworth."))):
         v = st["umap"][key]
         ax[0].scatter(np.full(len(v), j) + np.linspace(-0.12, 0.12, len(v)), v, color=ORANGE, s=18, label="UMAP, 10 seeds" if j == 0 else None)
         ax[0].scatter([j], [st["pca"][key]], color=BLUE, marker="D", s=40, label="PCA" if j == 0 else None)
     ax[0].set_xticks([0, 1, 2]); ax[0].set_xticklabels(["accuracy", "silhouette", "trustworthiness"])
-    ax[0].set_ylim(0, 1.05); ax[0].legend(frameon=False, fontsize=8)
-    ax[0].set_title(f"(a) Stability over seeds (Procrustes disparity {np.mean(st['umap']['procrustes_vs_seed0']):.2f})", fontsize=9, loc="left")
+    ax[0].set_ylim(0, 1.05); ax[0].legend(frameon=False, loc="lower left")
+    ax[0].set_title("stability over ten seeds", loc="left")
     ho = res["held_out"]["error_per_feature_sd"]
     names = [MORPH_LABELS.get(f, f) for f in res["features"]]
     xs = np.arange(len(names)); w = 0.2
     for i, (k, col, lab) in enumerate((("pca_inverse", BLUE, "PCA inverse"), ("umap_inverse", ORANGE, "UMAP inverse"),
                                        ("umap_nearest", "#f3a77f", "UMAP nearest sample"), ("train_mean", GREY, "training mean"))):
         ax[1].bar(xs + (i - 1.5) * w, ho[k], w, color=col, label=lab)
-    ax[1].set_xticks(xs); ax[1].set_xticklabels(names, rotation=60, ha="right", fontsize=7.5)
-    ax[1].set_ylabel("error of held-out samples (SD of the feature)"); ax[1].legend(frameon=False, fontsize=7.5)
-    ax[1].set_title("(b) Going back from two components", fontsize=9, loc="left")
+    ax[1].set_xticks(xs); ax[1].set_xticklabels(names, rotation=45, ha="right")
+    ax[1].set_ylabel("error of held-out samples (SD)"); ax[1].set_ylim(0, 1.15); ax[1].legend(frameon=False, ncol=4, loc="upper center", fontsize=9.5, columnspacing=1.0)
+    ax[1].set_title("going back from two components", loc="left")
     kr = res["kernel"]
     for method, col in (("pca", BLUE), ("umap", ORANGE)):
         r = [q for q in kr if q["reduction"] == method]
@@ -164,12 +165,13 @@ def figure(res, path):
     allf = [q for q in kr if q["reduction"] == "all features"][0]
     ax[2].errorbar([allf["qubits"]], [allf["offdiag_mean"]], yerr=[allf["offdiag_sd"]], color=GREY, marker="s", capsize=3, label="all 10 features")
     ax[2].set_xlabel("qubits (components)"); ax[2].set_ylabel("off-diagonal kernel value (mean ± SD)")
-    ax[2].set_ylim(0, 1); ax[2].legend(frameon=False, fontsize=8)
-    ax[2].set_title("(c) Concentration of the angle-encoding kernel", fontsize=9, loc="left")
-    for a_ in ax:
+    ax[2].set_ylim(0, 1); ax[2].legend(frameon=False)
+    ax[2].set_title("angle-encoding kernel", loc="left")
+    for a_, l in zip(ax, "abc"):
+        a_.text(-0.02, 1.1, f"({l})", transform=a_.transAxes, fontweight="bold", ha="right")
         for s in ("top", "right"):
             a_.spines[s].set_visible(False)
-    fig.tight_layout(); fig.savefig(path, dpi=200)
+    fig.tight_layout(); fig.savefig(path, dpi=300)
 
 
 if __name__ == "__main__":

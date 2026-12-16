@@ -378,7 +378,9 @@ The same tests run on every push through `.github/workflows/tests.yml`.
 
 ## Data used in the paper
 
-The scans are not included. They are openly available from:
+The segmented bone cubes and the saved results behind the paper are archived
+separately on Zenodo; the DOI is given in the paper's Data availability
+statement. The original scans are openly available from:
 
 - Vertebral micro-CT with repeated scans (porcine, 39 µm): Palanca, Tozzi,
   Cristofolini and Dall'Ara (2016), figshare, doi:10.6084/m9.figshare.4308926.
