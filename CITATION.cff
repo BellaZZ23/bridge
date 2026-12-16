@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use BRIDGE, please cite the BRIDGE paper and the original work behind any method or dataset you rely on (see CREDITS.md)."
+title: "BRIDGE: an open-source framework for processing trabecular bone micro-CT scans, strain data and quantum data encoding"
+version: 1.0.0
+license: MIT
+repository-code: "https://github.com/BellaZZ23/bridge"
+authors:
+  - family-names: Florez
+    given-names: Isabella
+    affiliation: "University of Greenwich"
+  - family-names: Farhat
+    given-names: Ahmed
+    affiliation: "University of Greenwich"
+  - family-names: Le Houx
+    given-names: James
+    affiliation: "University of Greenwich"
+  - family-names: Altamura
+    given-names: Edoardo
+    affiliation: "National Quantum Computing Centre; University of Cambridge"
+  - family-names: Tozzi
+    given-names: Gianluca
+    affiliation: "University of Greenwich"
+keywords:
+  - trabecular bone
+  - micro-CT
+  - synthetic microstructure
+  - micro-finite element
+  - digital volume correlation
+  - quantum machine learning

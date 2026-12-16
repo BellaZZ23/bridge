@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BRIDGE · Trabecular Bone Analysis Tool</title>
+<meta name="description" content="Generate synthetic trabecular bone, run micro-finite-element analysis and compare with digital volume correlation, in the browser.">
+<!--
+  Landing page for GitHub Pages (Settings -> Pages -> Deploy from branch,
+  folder /docs). Before publishing, set the two links below:
+    APP_URL  - where the app runs (for example your Cloudflare Tunnel address)
+    REPO_URL - the public GitHub repository
+  Optional cookie-free visit counting: create a free GoatCounter site and
+  uncomment the script tag at the bottom of this file with your code.
+-->
+<style>
+:root {
+  --bg: #F8F7F4; --surface: #FFFFFF; --border: #E2DFD9;
+  --text: #1C2333; --muted: #4A5568; --faint: #8A95A3;
+  --accent: #1B6CA8; --accent-ink: #FFFFFF; --teal: #0E9574;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111318; --surface: #1A1D24; --border: #2C3140;
+    --text: #E8EAF0; --muted: #9AA3B2; --faint: #6B7586;
+    --accent: #5AA9E6; --accent-ink: #0B1A26; --teal: #3CCB9F;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111318; --surface: #1A1D24; --border: #2C3140;
+  --text: #E8EAF0; --muted: #9AA3B2; --faint: #6B7586;
+  --accent: #5AA9E6; --accent-ink: #0B1A26; --teal: #3CCB9F;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+main { max-width: 920px; margin: 0 auto; padding: 48px 16px 64px; }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+h1 { font-size: clamp(32px, 6vw, 48px); line-height: 1.1; margin: 10px 0 16px; }
+.lead { font-size: 18px; color: var(--muted); max-width: 640px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 8px; }
+.btn {
+  display: inline-block; padding: 12px 20px; border-radius: 8px; font-weight: 600;
+  text-decoration: none; border: 1px solid var(--accent);
+}
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.btn.secondary { color: var(--accent); }
+.note { font-size: 13px; color: var(--faint); }
+h2 { font-size: 20px; margin: 48px 0 12px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+.card h3 { font-size: 16px; margin: 0 0 6px; }
+.card p { margin: 0; color: var(--muted); font-size: 14px; }
+ol { padding-left: 20px; color: var(--muted); }
+footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 13px; color: var(--faint); }
+a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">University of Greenwich · Faculty of Engineering &amp; Science</div>
+  <h1>BRIDGE</h1>
+  <p class="lead"><b>B</b>one <b>R</b>econstruction, <b>I</b>mage <b>D</b>eformation, <b>G</b>eneration and <b>E</b>ncoding – trabecular bone from scan to strain to encoded data.</p>
+  <p class="lead">Generate synthetic trabecular bone with controlled morphometry, run
+  micro-finite-element analysis on it, and compare the strain fields with digital
+  volume correlation. It runs in the browser, and no scan data is needed to start.</p>
+
+  <div class="actions">
+    <a class="btn primary" id="app-link" href="#">Open the app</a>
+    <a class="btn secondary" id="repo-link" href="#">Source code</a>
+  </div>
+  <p class="note" id="app-note">The app link is added when the public version goes live.</p>
+
+  <h2>What it does</h2>
+  <div class="grid">
+    <div class="card"><h3>Generator</h3><p>Gaussian-random-field bone with BV/TV and mean trabecular thickness matched to targets.</p></div>
+    <div class="card"><h3>Micro-FE</h3><p>Two solvers (tetrahedral and voxel) for compression, tension and torsion, checked against cases with known answers.</p></div>
+    <div class="card"><h3>Upload</h3><p>TIFF stacks, NIfTI and NumPy volumes, with automatic segmentation and region-of-interest detection.</p></div>
+    <div class="card"><h3>3D viewer</h3><p>GPU volume rendering of your volume and its strain field, in the browser.</p></div>
+  </div>
+
+  <h2>Try it in five steps</h2>
+  <ol>
+    <li>Open <strong>Generator</strong>, pick a preset and press <strong>Generate</strong>.</li>
+    <li>Open <strong>FE solver</strong> and run a compression.</li>
+    <li>Open <strong>3D viewer</strong> and choose the WebGL tab.</li>
+    <li>Run the <strong>Pipeline</strong> to compare against a DVC field.</li>
+    <li>Upload your own scan in the <strong>Data loader</strong>.</li>
+  </ol>
+
+  <h2>Privacy</h2>
+  <p class="note">The app keeps an anonymous usage log (pages opened and buttons run).
+  No names, e-mail or IP addresses, cookies, file names or image data are stored.
+  Uploaded scans are held in memory for the visit only.</p>
+
+  <footer>
+    Isabella Florez · University of Greenwich · MIT licence
+  </footer>
+</main>
+
+<script>
+  // Set these two before publishing.
+  var APP_URL = "";    // e.g. "https://trabecular.example.org"
+  var REPO_URL = "";   // e.g. "https://github.com/<user>/<repo>"
+  var app = document.getElementById("app-link");
+  var repo = document.getElementById("repo-link");
+  if (APP_URL) { app.href = APP_URL; document.getElementById("app-note").remove(); }
+  else { app.removeAttribute("href"); app.style.opacity = "0.5"; }
+  if (REPO_URL) { repo.href = REPO_URL; } else { repo.style.display = "none"; }
+</script>
+<!-- Cookie-free visit counting (optional):
+<script data-goatcounter="https://YOURCODE.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+-->
+</body>
+</html>

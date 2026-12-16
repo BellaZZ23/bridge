@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Data and results (scans are downloaded separately; see README)
+data/*
+output/
+outputs/
+runs/
+datasets/
+*.dcm
+*.mat
+
+# Local settings and secrets
+.streamlit/secrets.toml
+.env
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local output
+figures/
+dvc-data/
+research/

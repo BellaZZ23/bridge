@@ -1,0 +1,31 @@
+.git
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+archive
+trabecular_mvp
+trabecular_mvp.zip
+data/usage
+runs
+outputs
+*.patch
+# No data are copied into the image: the demo specimen is generated
+# synthetically, and users upload their own scans.
+data/*
+output
+paper
+validation
+*.docx
+*.pdf
+*.png
+!assets/*.png
+usage_live.db
+# DVC Challenge / spam datasets (large; not needed by the app)
+dvc-data
+tiff_files
+mat_files
+*.mat
+
+_to_delete/

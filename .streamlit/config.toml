@@ -1,0 +1,16 @@
+[theme]
+base                     = "light"
+primaryColor             = "#1D5C8C"
+backgroundColor          = "#F8FAFC"
+secondaryBackgroundColor = "#F1F5F9"
+textColor                = "#0F172A"
+font                     = "sans serif"
+
+[client]
+# Hide the developer menu and the "Deploy" button for visitors.
+toolbarMode = "minimal"
+
+[server]
+headless = true
+# Cloudflare's free plan refuses requests over 100 MB, so uploads stop there.
+maxUploadSize = 100
