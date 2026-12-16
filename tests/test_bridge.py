@@ -176,10 +176,17 @@ def test_umap_model_is_saved_reused_and_inverted():
     c0, c1 = Z[y == 0].mean(axis=0), Z[y == 1].mean(axis=0)
     closer = np.linalg.norm(Zn - c0, axis=1) < np.linalg.norm(Zn - c1, axis=1)
     assert closer[:5].all() and not closer[5:].any()
-    # the inverse returns features near the right group
-    Xb = B.inverse_umap(Zn, info)
+    # the nearest stored sample always leads back to the right group
+    near = np.array([B.nearest_sample(Z, z) for z in Zn])
+    assert (near[:5] < 30).all() and (near[5:] >= 30).all()
+    # inside the region covered by the training samples the inverse does too
+    Zin = np.array([Z[np.argsort(np.linalg.norm(Z - z, axis=1))[:6]].mean(axis=0) for z in Zn])
+    Xb = B.inverse_umap(Zin, info)
     assert Xb.shape == new.shape and np.isfinite(Xb).all()
     assert Xb[:5].mean() < 2 < Xb[5:].mean()
+    # outside it the inverse is unreliable, and says so
+    with pytest.warns(RuntimeWarning, match="nearest_sample"):
+        B.inverse_umap(Z.max(axis=0, keepdims=True) + 10.0, info)
     # the export carries the model, and a reloaded model gives the same placement
     E, enc = B.encode(Z, "angle")
     zb = B.bridge_bundle([f"s{i}" for i in range(len(X))], y.astype(int), X, [f"f{j}" for j in range(6)],

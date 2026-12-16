@@ -34,6 +34,7 @@ import csv
 import io
 import json
 import math
+import warnings
 import zipfile
 from datetime import datetime, timezone
 
@@ -175,17 +176,32 @@ def apply_umap(X, info: dict, model=None) -> np.ndarray:
     return np.asarray(model.transform(Xs), float)
 
 
+def _inside_embedding(Z: np.ndarray, model) -> np.ndarray:
+    """True for points inside the triangulation that umap-learn inverts with."""
+    from scipy.spatial import Delaunay
+    tri = Delaunay(model.embedding_, incremental=True, qhull_options="QJ")
+    return tri.find_simplex(np.asarray(Z, np.float32)) >= 0
+
+
 def inverse_umap(Z, info: dict, model=None) -> np.ndarray:
     """Approximate features for points of a UMAP embedding (inverse_transform).
 
-    Works for points inside the region covered by the training samples; the
-    result is an interpolation between nearby training samples, not an exact
-    inverse.
+    Works for points inside the region covered by the training samples (their
+    convex hull in the embedding); the result is an interpolation between nearby
+    training samples, not an exact inverse. Outside that region umap-learn has no
+    triangle to start from and can return features of the wrong group, so a
+    RuntimeWarning is given: use :func:`nearest_sample` there.
     """
     model = model if model is not None else info.get("_model")
     if model is None:
         raise ValueError("no fitted UMAP model: pass model= or use the info from reduce()")
-    Xs = np.asarray(model.inverse_transform(np.atleast_2d(np.asarray(Z, float))), float)
+    Z = np.atleast_2d(np.asarray(Z, float))
+    n_out = int((~_inside_embedding(Z, model)).sum())
+    if n_out:
+        warnings.warn(f"{n_out} of {len(Z)} points lie outside the region covered by the training "
+                      "samples, where the UMAP inverse is unreliable; use nearest_sample instead.",
+                      RuntimeWarning, stacklevel=2)
+    Xs = np.asarray(model.inverse_transform(Z), float)
     return Xs * np.asarray(info["scale"]) + np.asarray(info["mean"])
 
 
