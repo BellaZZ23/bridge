@@ -348,6 +348,10 @@ Switch it off with `TRABECULAR_TRACKING=off`.
 
 - Set `TRABECULAR_PASSWORD` (or `password` in `.streamlit/secrets.toml`) to
   ask visitors for a shared password.
+- For a server that several people share, set `TRABECULAR_FE_MAX_VOXELS`
+  (for example `310000`) to refuse larger micro-FE models,
+  `TRABECULAR_FE_ONE_AT_A_TIME=1` to run one model at a time, and
+  `TRABECULAR_NOTICE` to show a message beside the uploads.
 - `docs/index.html` is a landing page for GitHub Pages; set the app and
   repository links at the bottom of the file before publishing.
 - `viewer_service/` is a separate service for full-size scans (chunked

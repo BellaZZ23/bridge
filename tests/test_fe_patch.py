@@ -158,8 +158,19 @@ def test_iterative_solve_matches_direct(monkeypatch, solver):
 
 def test_small_systems_use_the_direct_solver(monkeypatch):
     monkeypatch.delenv("TRABECULAR_FE_SOLVER", raising=False)
-    run_fe_analysis(np.ones((4, 4, 4), dtype=np.uint8), VOX, verbose=False)
+    m = np.ones((4, 4, 4), dtype=np.uint8)
+    run_fe_analysis(m, VOX, verbose=False)
     assert linear_solve.last_solve_info["method"] == "direct"
+    # the optional limits of a shared server: refuse large models, one at a time
+    from trabecular.fe.limits import FELimitError, _turn
+    monkeypatch.setenv("TRABECULAR_FE_ONE_AT_A_TIME", "1")
+    monkeypatch.setenv("TRABECULAR_FE_MAX_VOXELS", "64")
+    run_fe_analysis(m, VOX, verbose=False)
+    monkeypatch.setenv("TRABECULAR_FE_MAX_VOXELS", "63")
+    for solve in (run_fe_analysis, tet.run_techmesh_analysis):
+        with pytest.raises(FELimitError, match="64 bone voxels"):
+            solve(m, VOX, verbose=False)
+    assert not _turn.locked()
 
 
 # ── Shared pieces: strain measures, assembly, heterogeneous E, torque ────────

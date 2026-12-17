@@ -58,7 +58,7 @@ from trabecular.volume_io import (
     read_dicom, dicom_voxel_um,
 )
 inject_css()
-from ui_style import qic_pipeline_sidebar
+from ui_style import qic_pipeline_sidebar, show_notice
 qic_pipeline_sidebar()
 page_header(
     title="Data loader",
@@ -621,6 +621,7 @@ if input_mode == "Zenodo Dataset":
 
 if input_mode == "Upload micro-CT scan":
     st.sidebar.header("Upload reference image")
+    show_notice()
     file_format = st.sidebar.selectbox(
         "File format",
         ["TIFF stack (individual files)", "TIFF stack (ZIP)", DICOM_FORMAT,

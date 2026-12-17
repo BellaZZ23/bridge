@@ -374,6 +374,14 @@ def export_panel() -> None:
             st.caption("Includes README.txt and manifest.json describing every file.")
 
 
+def show_notice() -> None:
+    """The message of whoever runs the app (TRABECULAR_NOTICE), if one is set."""
+    import os
+    text = os.environ.get("TRABECULAR_NOTICE", "").strip()
+    if text:
+        st.sidebar.warning(text)
+
+
 def qic_pipeline_sidebar() -> None:
     """
     Sidebar block shared by every page: progress through the workflow,
@@ -462,6 +470,8 @@ def _shared_sidebar() -> None:
                             st.info("Nothing to send yet: add a rating or a comment.")
     except Exception:
         pass
+
+    show_notice()
 
     # ── privacy note (only shown when the usage log is switched on) ──
     try:

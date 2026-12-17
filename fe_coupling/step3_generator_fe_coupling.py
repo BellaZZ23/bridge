@@ -20,6 +20,7 @@ Usage:
 
 import sys
 import argparse
+import functools
 import time
 import numpy as np
 from pathlib import Path
@@ -379,6 +380,21 @@ def bone_to_hex_mesh(bone_mask, voxel_size_mm):
     return mesh, len(elements), len(used_nodes)
 
 
+def _limited(solve):
+    """Apply the optional limits of a shared server (trabecular.fe.limits)."""
+    @functools.wraps(solve)
+    def run(bone_mask, *args, **kwargs):
+        try:
+            from trabecular.fe.limits import server_limits
+        except ImportError:
+            sys.path.insert(0, str(REPO_ROOT))
+            from trabecular.fe.limits import server_limits
+        with server_limits(bone_mask):
+            return solve(bone_mask, *args, **kwargs)
+    return run
+
+
+@_limited
 def run_fe_analysis(
     bone_mask,
     voxel_size_mm,

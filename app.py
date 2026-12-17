@@ -104,6 +104,11 @@ except Exception:
 st.session_state["_router_active"] = True
 try:
     pg.run()
+except ValueError as _e:
+    # a micro-FE model above the limit of a shared server: say so plainly
+    if type(_e).__name__ != "FELimitError":
+        raise
+    st.error(str(_e))
 finally:
     # Shared sidebar block (progress, export, feedback), drawn after the page
     # so it sees this run's results; the flag is cleared so a page run on its

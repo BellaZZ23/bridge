@@ -150,6 +150,10 @@ def test_no_password_means_open_access(monkeypatch):
     at.run()
     assert not at.exception
     assert not any(t.label == "Password" for t in at.text_input)
+    monkeypatch.setenv("TRABECULAR_NOTICE", "Please do not upload patient scans.")
+    at.run()
+    assert not at.exception
+    assert "Please do not upload patient scans." in [w.value for w in at.sidebar.warning]
 
 
 def test_feedback_form_saves_from_a_page(monkeypatch, tmp_path):

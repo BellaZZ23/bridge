@@ -39,6 +39,7 @@ Dependencies
     pip install scikit-fem
 """
 
+import functools
 import numpy as np
 import time
 import warnings
@@ -209,6 +210,17 @@ def extract_element_strains(mesh, u_nodal: np.ndarray) -> dict:
 
 # ── Main solver ──────────────────────────────────────────────────────────────
 
+def _limited(solve):
+    """Apply the optional limits of a shared server (trabecular.fe.limits)."""
+    @functools.wraps(solve)
+    def run(bone_mask, *args, **kwargs):
+        from trabecular.fe.limits import server_limits
+        with server_limits(bone_mask):
+            return solve(bone_mask, *args, **kwargs)
+    return run
+
+
+@_limited
 def run_techmesh_analysis(
     bone_mask: np.ndarray,
     voxel_mm: float = 0.05,
