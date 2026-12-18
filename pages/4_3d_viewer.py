@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 from ui_style import inject_css, page_header, track
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from trabecular.volume_io import webgl_payload, DEFAULT_WEBGL_MAX_DIM, read_tiff_files, read_tiff_zip
-from trabecular.fe.common import strain_to_voxels as _strain_to_voxels
+from trabecular.fe.common import strain_to_voxels as _strain_to_voxels, strain_on_grid, fill_from_bone
 inject_css()
 from ui_style import qic_pipeline_sidebar
 qic_pipeline_sidebar()
@@ -319,8 +319,12 @@ with tab_3d:
 
             if use_strain:
                 try:
+                    _on_grid = strain_on_grid(strain_vol, bone_mask.shape)
+                    if _on_grid is None:
+                        raise ValueError("the strain map is not on the grid of this scan")
                     with st.spinner("Mapping strain to surface..."):
-                        vertex_strain = sample_field_at_vertices(verts, strain_vol, view_voxel)
+                        vertex_strain = sample_field_at_vertices(
+                            verts, fill_from_bone(_on_grid), voxel_mm)
                     fig = build_mesh_figure(
                         verts, faces,
                         color_values=vertex_strain,
@@ -756,11 +760,12 @@ with tab_webgl:
         else:
             _thr = 0.5
 
-        # Strain overlay only when a registered field sits on this exact grid.
+        # Strain overlay when a registered field sits on this grid, or one 2 or 4 times coarser.
         _strain_b64, _strain_label = None, None
         _sv = _ss.get("strain_volume_3d")
-        if (_sv is not None and _ss.get("strain_registered")
-                and tuple(np.shape(_sv)) == tuple(_mask.shape)):
+        if _sv is not None and _ss.get("strain_registered"):
+            _sv = strain_on_grid(_sv, _mask.shape)
+        if _sv is not None and _ss.get("strain_registered"):
             _sv = np.nan_to_num(np.abs(np.asarray(_sv, dtype=np.float32)))
             _vals = _sv[_mask]
             _p99 = float(np.percentile(_vals, 99)) if _vals.size else 0.0

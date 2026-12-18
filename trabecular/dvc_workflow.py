@@ -79,13 +79,43 @@ def imposed_field(kind: str, shape, translation=(0.0, 0.0, 0.0), axis: int = 0,
     raise ValueError(f"unknown field {kind!r}; the FE field comes from fe_field()")
 
 
+FE_FIELD_MAX_BONE_VOXELS = 60_000
+
+
 def fe_field(mask, voxel_um: float, applied_strain: float = 0.02, amplify: float = 5.0,
-             load_type: str = "compression"):
-    """Displacement from a micro-FE solution on ``mask`` (voxels), and the FE result."""
+             load_type: str = "compression", max_bone_voxels: int = FE_FIELD_MAX_BONE_VOXELS):
+    """Displacement from a micro-FE solution on ``mask`` (voxels), and the FE result.
+
+    Above ``max_bone_voxels`` the FE is solved on a copy binned by 2 (or 4),
+    and its displacement is interpolated back to the full grid, as in the
+    case study of the paper. The field stays smooth and known exactly, and
+    the solve needs about an eighth of the memory. ``fe["binning"]`` gives
+    the factor used.
+    """
+    from scipy.ndimage import zoom
     from trabecular.validation import make_fe_known_deformation
-    return make_fe_known_deformation(np.asarray(mask).astype(np.uint8), float(voxel_um),
-                                     load_type=load_type, applied_strain=applied_strain,
-                                     amplify=amplify)
+    m = np.asarray(mask).astype(np.uint8)
+    f = 1
+    while (np.count_nonzero(m) / f ** 3 > max_bone_voxels and f < 4
+           and min(m.shape) // (2 * f) >= 16):
+        f *= 2
+    if f == 1:
+        u, fe = make_fe_known_deformation(m, float(voxel_um), load_type=load_type,
+                                          applied_strain=applied_strain, amplify=amplify)
+        fe["binning"] = 1
+        return u, fe
+    nz, ny, nx = (n // f * f for n in m.shape)
+    coarse = m[:nz, :ny, :nx].reshape(nz // f, f, ny // f, f, nx // f, f).mean(axis=(1, 3, 5))
+    coarse = (coarse >= 0.5).astype(np.uint8)
+    uc, fe = make_fe_known_deformation(coarse, float(voxel_um) * f, load_type=load_type,
+                                       applied_strain=applied_strain, amplify=amplify)
+    u = np.empty((3,) + m.shape, np.float32)
+    for c in range(3):
+        up = zoom(np.asarray(uc[c], np.float32), f, order=1) * f
+        pad = [(0, max(0, n - s)) for n, s in zip(m.shape, up.shape)]
+        u[c] = np.pad(up, pad, mode="edge")[:m.shape[0], :m.shape[1], :m.shape[2]]
+    fe["binning"] = f
+    return u, fe
 
 
 def deform(reference, u) -> np.ndarray:

@@ -356,6 +356,17 @@ def test_strain_lands_in_the_voxel_it_belongs_to(solver):
     sl = common.strain_to_slice(field["tag"], centroids, nx, ny, VOX, (layer + 0.5) * VOX)
     assert sl.shape == (nx, ny)
     assert np.array_equal(np.nan_to_num(sl), expected[layer].T)
+    # a strain map solved on every 2nd voxel is repeated onto the full grid,
+    # and voxels with no value take the value of the nearest bone voxel
+    coarse = vol[::2, ::2, ::2]
+    full = common.strain_on_grid(coarse, m.shape)
+    assert full.shape == m.shape and np.array_equal(full[::2, ::2, ::2], coarse)
+    assert np.array_equal(full[1::2, 1::2, 1::2], coarse[:full[1::2, 1::2, 1::2].shape[0],
+                                                          :full[1::2, 1::2, 1::2].shape[1],
+                                                          :full[1::2, 1::2, 1::2].shape[2]])
+    assert common.strain_on_grid(vol[:, :3], m.shape) is None
+    filled = common.fill_from_bone(vol)
+    assert np.array_equal(filled[m > 0], vol[m > 0]) and (filled > 0).all()
 
 
 def test_uniform_compression_gives_a_uniform_strain_volume():

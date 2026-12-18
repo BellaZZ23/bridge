@@ -52,6 +52,7 @@ st.set_page_config(page_title="Data loader", page_icon=":material/biotech:", lay
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 from ui_style import inject_css, page_header, track, tbth_mean_um
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from trabecular.volume_io import binarise, is_two_level
 from trabecular.volume_io import (
     max_voxels, downsample_to_cap, block_mean, downsample_mask,
     read_tiff_files, read_tiff_zip, read_nifti, read_npy, normalise_to_uint8,
@@ -245,10 +246,6 @@ def load_reference_volume(file_format, uploaded):
     track("upload", format=file_format.split(" ")[0], shape=list(original_shape),
           megabytes=round(sum(f.size for f in files) / 1e6, 1), factor=int(factor))
     return vol, factor, original_shape
-
-
-def binarise(volume, threshold):
-    return (volume >= threshold).astype(np.uint8)
 
 
 def run_batch_generation(targets, n_samples, base_sigma, close_iters, base_seed,
@@ -982,7 +979,10 @@ if volume is not None:
     elif auto_threshold:
         from skimage.filters import threshold_otsu
         thresh = int(threshold_otsu(volume))
-        st.sidebar.info(f"Otsu threshold: {thresh}")
+        if is_two_level(volume):
+            st.sidebar.info("This scan has two grey levels, so it is used as a segmented mask.")
+        else:
+            st.sidebar.info(f"Otsu threshold: {thresh}")
         bone_mask = binarise(volume, thresh)
     else:
         thresh = manual_threshold
@@ -1325,7 +1325,8 @@ if volume is not None:
                             d2["Conn. density"] = round(morph["connectivity_density"], 6)
                         st.json(d2)
 
-                if 'thickness_map' in morph:
+                # maps measured on an earlier upload no longer fit the current mask
+                if 'thickness_map' in morph and np.shape(morph['thickness_map']) == bone_mask.shape:
                     with st.expander("Thickness & spacing maps"):
                         mid_t = bone_mask.shape[0] // 2
                         fig, axes = plt.subplots(1, 2, figsize=(10, 5))

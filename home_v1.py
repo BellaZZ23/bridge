@@ -147,15 +147,16 @@ for col, (num, name, path, page, body, out) in zip(cols, _STEPS):
 st.markdown('<p class="section-label" style="margin-top:1.6rem">How well it works</p>',
             unsafe_allow_html=True)
 _FACTS = [
-    ("1st of 10", "Closest to real vertebral bone among the synthetic-bone generators "
-                 "benchmarked (anisotropic, perforated setting).",
-     "44 real micro-CT cubes, 10 untuned measures"),
-    ("±5%", "Axial apparent stiffness of matched synthetic bone against real bone "
-              "(vertebral preset).",
-     "Micro-FE on the same benchmark"),
-    ("0.5 voxel", "Error of the DVC on a known FE deformation of about 3.4 voxels.",
-     "Round-trip validation, two seeds"),
-    ("291", "Automated tests, including FE patch tests against exact solutions.",
+    ("1st of 11", "Closest to real vertebral bone among the synthetic-bone generators "
+                 "benchmarked (perforated preset).",
+     "44 real micro-CT cubes, nine measures not used for matching"),
+    ("≤0.5%", "Difference from BoneJ in trabecular thickness, separation and "
+              "connectivity density.",
+     "The same real cubes measured with both"),
+    ("≤2 µm", "Agreement of the DVC with published displacements in five loaded "
+              "porcine vertebrae.",
+     "Published BoneDVC results"),
+    ("273", "Automated tests, including FE patch tests against exact solutions.",
      "Run on every change"),
 ]
 fcols = st.columns(4, gap="small")

@@ -70,6 +70,12 @@ def test_downsample_mask_majority_and_255_input():
     assert out.dtype == np.uint8
     assert out.shape == (2, 2, 2)
     assert out[0, 0, 0] == 1 and out.sum() == 1
+    # a segmented scan (two grey levels) is used as a mask, not thresholded at its lower level
+    from trabecular.volume_io import binarise, is_two_level
+    m = (np.arange(64).reshape(4, 4, 4) % 3 == 0).astype(np.uint8) * 255
+    assert is_two_level(m) and np.array_equal(binarise(m, 0), (m > 0).astype(np.uint8))
+    g = np.arange(64, dtype=np.uint8).reshape(4, 4, 4)
+    assert not is_two_level(g) and binarise(g, 32).sum() == 32
 
 
 def test_downsample_mask_preserves_bone_fraction_roughly():

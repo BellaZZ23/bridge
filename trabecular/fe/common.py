@@ -425,3 +425,39 @@ def strain_to_slice(values, centroids, nx: int, ny: int, voxel_mm: float,
     hit = count > 0
     out[hit] = total[hit] / count[hit]
     return out.reshape(nx, ny)
+
+
+def strain_on_grid(field, shape):
+    """``field`` on the voxel grid ``shape``, or None if it does not fit.
+
+    The FE page solves on every 2nd or 4th voxel when the bone is large, so
+    its strain map can be 2 or 4 times coarser than the scan. Each coarse
+    voxel is repeated to cover the voxels it stands for.
+    """
+    field = np.asarray(field)
+    if field.shape == tuple(shape):
+        return field
+    f = {round(n / s) for n, s in zip(shape, field.shape) if s}
+    if len(f) != 1 or (f := f.pop()) not in (2, 4):
+        return None
+    if any(abs(s * f - n) >= f for n, s in zip(shape, field.shape)):
+        return None
+    up = field.repeat(f, 0).repeat(f, 1).repeat(f, 2)
+    pad = [(0, max(0, n - s)) for n, s in zip(shape, up.shape)]
+    return np.pad(up, pad, mode="edge")[:shape[0], :shape[1], :shape[2]]
+
+
+def fill_from_bone(field):
+    """Give voxels with no value (0, outside the bone) the value of the nearest bone voxel.
+
+    The surface lies half-way between bone and marrow voxels, so without this
+    every value read on the surface is mixed with the zeros of the marrow and
+    thin trabeculae look unstrained.
+    """
+    from scipy.ndimage import distance_transform_edt
+    field = np.asarray(field, dtype=np.float32)
+    empty = ~np.isfinite(field) | (field == 0)
+    if not empty.any() or empty.all():
+        return np.nan_to_num(field)
+    idx = distance_transform_edt(empty, return_distances=False, return_indices=True)
+    return field[tuple(idx)]

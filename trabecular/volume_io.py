@@ -392,3 +392,20 @@ def read_any(files):
     if vox is not None:
         vox = float(np.mean(vox)) if np.ndim(vox) else float(vox)
     return vol, vox
+
+
+def is_two_level(volume) -> bool:
+    """True when the volume has exactly two grey levels, i.e. it is already a mask."""
+    v = np.asarray(volume)
+    lo, hi = v.min(), v.max()
+    return bool(hi > lo and not np.any((v != lo) & (v != hi)))
+
+
+def binarise(volume, threshold):
+    # A segmented scan (two grey levels, such as 0 and 255) is used as it is:
+    # Otsu puts its threshold on the lower level, and ">=" would then mark
+    # every voxel as bone.
+    v = np.asarray(volume)
+    if is_two_level(v):
+        return (v == v.max()).astype(np.uint8)
+    return (v >= threshold).astype(np.uint8)

@@ -265,6 +265,7 @@ if run and ref is not None:
                 if field == "fe":
                     u_true, fe = W.fe_field(mask, voxel_um or 39.0, **params)
                     fe_info = {"apparent_modulus_MPa": float(fe.get("apparent_modulus", np.nan)),
+                               "binning": int(fe.get("binning", 1)),
                                "applied_strain": params["applied_strain"],
                                "magnified": params["amplify"]}
                 else:
@@ -330,7 +331,9 @@ else:
     if res.get("fe"):
         st.caption(f"Micro-FE field: {res['fe']['applied_strain'] * 100:.1f}% compression, "
                    f"magnified {res['fe']['magnified']:.0f}x; apparent modulus "
-                   f"{res['fe']['apparent_modulus_MPa']:.0f} MPa.")
+                   f"{res['fe']['apparent_modulus_MPa']:.0f} MPa"
+                   + (f"; solved on a copy binned by {res['fe']['binning']} and interpolated "
+                      "back to the full grid, to save memory." if res['fe'].get('binning', 1) > 1 else "."))
 
     axes, U = res["axes"], res["u"]
     nz = U.shape[1]

@@ -37,6 +37,13 @@ def test_uniform_strain_is_measured(speckle):
     res = W.analyse(speckle, W.deform(speckle, u), block=16, step=8, u_true=u)
     assert res["summary"]["mean_exx"] == pytest.approx(-0.02, abs=0.002)
     assert abs(res["summary"]["mean_ezz"]) < 0.002
+    # a micro-FE field on a large bone is solved on a binned copy and interpolated
+    # back; a solid block under 1% compression keeps a uniform 1% strain
+    u, fe = W.fe_field(np.ones((32, 32, 32), np.uint8), 39.0, applied_strain=0.01,
+                       amplify=1.0, max_bone_voxels=5000)
+    assert fe["binning"] == 2 and u.shape == (3, 32, 32, 32)
+    slope = np.polyfit(np.arange(4, 28), u[0].mean(axis=(1, 2))[4:28], 1)[0]
+    assert slope == pytest.approx(-0.01, rel=0.05)
 
 
 def test_pair_checks():
